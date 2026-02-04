@@ -1,4 +1,4 @@
-# Les Pet Services
+# WePet4You
 
 A comprehensive full-stack web application for managing pet care services. This project is built with React (Frontend) and Node.js/Express (Backend) and serves as a platform where pet owners can book various pet care services and service providers can manage their offerings.
 
