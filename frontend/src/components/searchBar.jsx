@@ -1,30 +1,28 @@
 import React, { useState } from 'react';
 import { BiMapPin, BiChevronDown } from 'react-icons/bi';
-import { MdPets, MdHouse, MdHomeWork, MdDirectionsWalk, MdAutoAwesome, MdDirectionsCar } from 'react-icons/md';
+import { MdHouse, MdDirectionsWalk, MdDirectionsCar } from 'react-icons/md';
 import './searchBar.css';
 
 function SearchBar() {
   const [location, setLocation] = useState('');
-  const [selectedService, setSelectedService] = useState('Passeio de Cão');
-  const [petType, setPetType] = useState('Cão');
+  const [selectedService, setSelectedService] = useState('Pet Sitting');
+  const [petType, setPetType] = useState('Dog');
+  const [other, setOther] = useState('');
 
   const services = [
-    { name: 'Pensão de Cão', icon: MdHouse },
-    { name: 'Hospedagem', icon: MdHomeWork },
-    { name: 'Passeio de Cão', icon: MdDirectionsWalk },
-    { name: 'Creche de Cão', icon: MdPets },
-    { name: 'Grooming', icon: MdAutoAwesome },
-    { name: 'Táxi de Cão', icon: MdDirectionsCar },
+    { name: 'Pet Sitting', icon: MdHouse },
+    { name: 'Pet Walking', icon: MdDirectionsWalk },
+    { name: 'Pet Taxi', icon: MdDirectionsCar },
   ];
 
-  const petTypes = ['Cão', 'Gato', 'Coelho', 'Pássaro', 'Outro'];
+  const petTypes = ['Dog', 'Cat', 'Rabbit', 'Bird', 'Other'];
 
   const handleSearch = (e) => {
     e.preventDefault();
     console.log({
       location,
       service: selectedService,
-      petType,
+      petType: petType === 'Other' ? other : petType,
     });
   };
 
@@ -49,12 +47,12 @@ function SearchBar() {
 
         <form onSubmit={handleSearch} className="search-form">
           <div className="form-group">
-            <label>Perto de mim em</label>
+            <label>Location</label>
             <div className="location-input">
               <BiMapPin className="location-icon" />
               <input
                 type="text"
-                placeholder="Cidade, Portugal"
+                placeholder="City, State or Zip"
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
               />
@@ -63,7 +61,7 @@ function SearchBar() {
           </div>
 
           <div className="form-group">
-            <label>Tipo de Animal</label>
+            <label>Animal type</label>
             <div className="pet-type-select">
               <select value={petType} onChange={(e) => setPetType(e.target.value)}>
                 {petTypes.map((type) => (
@@ -76,8 +74,19 @@ function SearchBar() {
             </div>
           </div>
 
+          {petType === 'Other' ?
+            <div className="form-group">
+              <label>Wich pet do you have?</label>
+              <input
+                type="text"
+                value={other}
+                onChange={(e) => setOther(e.target.value)}
+              />
+            </div>
+            : null}
+
           <button type="submit" className="search-btn">
-            Procurar
+            Search
           </button>
         </form>
       </div>
