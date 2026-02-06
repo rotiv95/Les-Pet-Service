@@ -18,17 +18,6 @@
 - ⏳ **Backend**: English (can be translated if needed)
 - ⏳ **API Documentation**: English (can be translated if needed)
 
-### Key Portuguese Terms Used
-- Passeio de Cão = Dog Walking
-- Hospedagem = House Sitting
-- Creche de Cão = Pet Daycare
-- Grooming = Pet Grooming
-- Táxi de Cão = Pet Taxi
-- Pensão de Cão = Pet Boarding
-- Procurar = Search
-- Perto de mim em = Near me in
-- Tipo de Animal = Pet Type
-
 ### Naming Conventions (with Portuguese context)
 - Component names remain in English (camelCase)
 - Content strings all in Portuguese
@@ -42,9 +31,6 @@
 1. **Pet Walking** - Daily or scheduled dog walking services
 2. **Pet Sitting** - In-home pet care and supervision
 3. **Pet Taxi** - Safe pet transportation service
-4. **Pet Grooming** - Professional grooming services
-5. **Veterinary Consultations** - Online vet consultation booking
-6. **Pet Training** - Behavior and obedience training
 
 ### Key Entities
 - **Users** - Pet owners and service providers
