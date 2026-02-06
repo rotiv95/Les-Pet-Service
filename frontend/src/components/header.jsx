@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
 import { BiHome, BiHelpCircle, BiUser } from 'react-icons/bi';
 import './header.css';
+import { useNavigate } from 'react-router-dom';
 
 function Header() {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const navigate = useNavigate();
 
   const toggleDropdown = () => {
     setIsDropdownOpen(!isDropdownOpen);
@@ -12,20 +14,32 @@ function Header() {
   const handleMenuClick = (action) => {
     console.log(`Clicou em: ${action}`);
     setIsDropdownOpen(false);
-    // Aqui pode adicionar a lógica para cada ação
+  };
+
+  const handleHelpClick = () => {
+    navigate('/help');
+  };
+
+  const handleHomeClick = () => {
+    navigate('/');
   };
 
   return (
     <header className="header">
       <div className="header-container">
         <div className="header-left">
-          <button className="header-btn home-btn" title="Página Inicial">
+          <button className="header-btn home-btn"
+           title="Página Inicial"
+            onClick={handleHomeClick}
+          >
             <BiHome size={24} />
           </button>
         </div>
 
         <div className="header-right">
-          <button className="header-btn help-btn" title="Ajuda">
+          <button className="header-btn help-btn" 
+          title="Ajuda"
+          onClick={handleHelpClick}>
             <BiHelpCircle size={24} />
           </button>
           <div className="user-menu-container">
@@ -40,15 +54,15 @@ function Header() {
               <div className="dropdown-menu">
                 <button 
                   className="dropdown-item"
-                  onClick={() => handleMenuClick('Meu Perfil')}
+                  onClick={() => handleMenuClick('Profile')}
                 >
-                  Meu Perfil
+                  Profile
                 </button>
                 <button 
                   className="dropdown-item"
-                  onClick={() => handleMenuClick('Antigas Atividades')}
+                  onClick={() => handleMenuClick('Old bookings')}
                 >
-                  Antigas Atividades
+                  Old bookings
                 </button>
                 <button 
                   className="dropdown-item logout"

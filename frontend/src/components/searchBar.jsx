@@ -77,11 +77,13 @@ function SearchBar() {
           {petType === 'Other' ?
             <div className="form-group">
               <label>Wich pet do you have?</label>
+              <div className="pet-input">
               <input
                 type="text"
                 value={other}
                 onChange={(e) => setOther(e.target.value)}
               />
+              </div>
             </div>
             : null}
 
