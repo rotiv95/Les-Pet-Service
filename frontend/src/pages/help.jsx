@@ -9,7 +9,7 @@ function Help() {
       <section className="hero">
         <div className="hero-content">
           <h1>Bem-vindo ao WePet4You</h1>
-          <p>Esta página serve para te prestar auxilio</p>
+          <p>Esta página serve para te prestar auxilio E AJUDA</p>
         </div>
       </section>
     </div>
