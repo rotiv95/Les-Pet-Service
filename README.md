@@ -15,6 +15,12 @@ A comprehensive full-stack web application for managing pet care services. This 
 
 ---
 
+## Project Owners
+
+- **hashsippin**: Lucas Cruz, 83922
+- **Martim-Silva-uai**: Martim Silva, 81499
+- **rotiv95**: Vítor Pereira, 49371
+
 ## Project Overview
 
 Les Pet Services is a comprehensive web platform designed to manage and provide various pet care services. The platform connects pet owners with professional pet care providers, offering services including:
@@ -22,9 +28,6 @@ Les Pet Services is a comprehensive web platform designed to manage and provide 
 - **Pet Walking**: Professional dog walking and exercise services
 - **Pet Sitting**: Reliable in-home pet care while owners are away
 - **Pet Taxi**: Safe transportation services for pets
-- **Pet Grooming**: Professional grooming and hygiene services
-- **Veterinary Consultations**: Online consultation booking system
-- **Pet Training**: Behavior and obedience training services
 
 The application aims to simplify pet care service management while ensuring quality and safety standards for all pets.
 
@@ -203,5 +206,5 @@ Review [AI-README.md](AI-README.md) for technical context or open an issue on Gi
 
 ---
 
-**Last Updated**: February 4, 2026
-**Version**: 1.0.0
+**Last Updated**: February 25, 2026
+**Version**: 1.1.0
