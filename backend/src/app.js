@@ -6,6 +6,7 @@ dotenv.config();
 
 import authRoutes from './routes/authRoutes.js';
 import userRoutes from './routes/userRoutes.js';
+import animalRoutes from './routes/animalRoutes.js';
 
 const app = express();
 
@@ -20,6 +21,7 @@ app.use(cors({
 // Rotas da API
 app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
+app.use('/api/animals', animalRoutes);
 
 // Basic route para testar rapidamente se o backend está vivo
 app.get('/api/health', (req, res) => {
