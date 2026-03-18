@@ -51,6 +51,9 @@ function AdminDashboard() {
                     <button className="admin-nav-item active" onClick={() => navigate('/admin')}>
                         <BiBarChartAlt2 size={20} /> Dashboard
                     </button>
+                    <button className="admin-nav-item" onClick={() => navigate('/admin/users')}>
+                        <BiUser size={20} /> Utilizadores
+                    </button>
                     <button className="admin-nav-item" onClick={() => alert('Em desenvolvimento')}>
                         <BiCheckShield size={20} /> Aprovar Parceiros
                     </button>
