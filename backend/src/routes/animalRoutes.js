@@ -1,5 +1,5 @@
 import express from 'express';
-import { createAnimal, getMyAnimals } from '../controllers/animalController.js';
+import { createAnimal, getMyAnimals, updateAnimal } from '../controllers/animalController.js';
 import { protect } from '../middlewares/authMiddleware.js';
 
 const router = express.Router();
@@ -8,5 +8,7 @@ const router = express.Router();
 router.route('/my-animals')
     .post(protect, createAnimal)
     .get(protect, getMyAnimals);
+
+router.put('/:id', protect, updateAnimal);
 
 export default router;

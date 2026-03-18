@@ -31,6 +31,10 @@ function Profile() {
         emoji: '🐾'
     });
 
+    // Edit Animal State
+    const [editingAnimalId, setEditingAnimalId] = useState(null);
+    const [editAnimalData, setEditAnimalData] = useState({});
+
     const navigate = useNavigate();
 
     useEffect(() => {
@@ -157,6 +161,50 @@ function Profile() {
         }
     };
 
+    const handleEditAnimalClick = (animal) => {
+        setEditingAnimalId(animal.id);
+        setEditAnimalData({
+            name: animal.name || '',
+            species: animal.species || '',
+            breed: animal.breed || '',
+            gender: animal.gender || 'Desconhecido',
+            age: animal.age || '',
+            behavior: animal.behavior || '',
+            healthIssues: animal.healthIssues || '',
+            emoji: animal.emoji || '🐾'
+        });
+    };
+
+    const handleEditAnimalChange = (e) => {
+        setEditAnimalData({ ...editAnimalData, [e.target.name]: e.target.value });
+    };
+
+    const handleUpdateAnimal = async (e, animalId) => {
+        e.preventDefault();
+        const loggedInUser = localStorage.getItem('user');
+        const userObj = JSON.parse(loggedInUser);
+
+        try {
+            const res = await fetch(`http://localhost:5000/api/animals/${animalId}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${userObj.token}`
+                },
+                body: JSON.stringify(editAnimalData)
+            });
+            if (res.ok) {
+                const updatedAnimal = await res.json();
+                setAnimals(animals.map(a => a.id === animalId ? updatedAnimal : a));
+                setEditingAnimalId(null);
+                alert('Animal atualizado com sucesso!');
+            } else {
+                alert('Erro ao atualizar animal.');
+            }
+        } catch (err) {
+            alert('Erro de rede.');
+        }
+    };
 
     if (loading) return <div><Header /><div className="profile-container">A carregar...</div></div>;
     if (error) return <div><Header /><div className="profile-container">{error}</div></div>;
@@ -252,19 +300,89 @@ function Profile() {
                             <ul style={{ listStyle: "none", padding: 0, marginBottom: "20px" }}>
                                 {animals.map((animal) => (
                                     <li key={animal.id} style={{ background: "#f9f9f9", padding: "15px", borderRadius: "8px", marginBottom: "10px", border: "1px solid #eee", textAlign: "left" }}>
-                                        <>
-                                            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-                                                <h4 style={{ margin: "0 0 5px 0", color: "#4B55E8", fontSize: "1.2rem" }}>
-                                                    <span style={{ fontSize: "1.4rem", marginRight: "5px" }}>{animal.emoji || '🐾'}</span>
-                                                    {animal.name}
-                                                </h4>
-                                            </div>
-                                            <p style={{ margin: "0 0 5px 0", fontSize: "14px" }}><strong>Espécie:</strong> {animal.species} | <strong>Raça:</strong> {animal.breed || 'N/A'} | <strong>Sexo:</strong> {animal.gender} | <strong>Idade:</strong> {animal.age ? animal.age + ' anos' : 'N/A'}</p>
-                                            <p style={{ margin: "0", fontSize: "14px", color: "#555" }}><strong>Comportamento:</strong> {animal.behavior || 'Não definido'}</p>
-                                            {animal.healthIssues && (
-                                                <p style={{ margin: "5px 0 0 0", fontSize: "14px", color: "#d32f2f" }}><strong>Avisos de Saúde:</strong> {animal.healthIssues}</p>
-                                            )}
-                                        </>
+                                        {editingAnimalId === animal.id ? (
+                                            <form onSubmit={(e) => handleUpdateAnimal(e, animal.id)} className="profile-form">
+                                                <div style={{ display: "flex", gap: "10px", marginBottom: "10px" }}>
+                                                    <div className="form-group" style={{ flex: 1 }}>
+                                                        <label>Nome <span style={{ color: "red" }}>*</span></label>
+                                                        <input style={{ width: "100%", padding: "8px", borderRadius: "5px", border: "1px solid #ccc" }} type="text" name="name" value={editAnimalData.name} onChange={handleEditAnimalChange} required />
+                                                    </div>
+                                                    <div className="form-group" style={{ width: "80px" }}>
+                                                        <label>Emoji</label>
+                                                        <select style={{ width: "100%", padding: "8px", borderRadius: "5px", border: "1px solid #ccc", background: "white", fontSize: "16px" }} name="emoji" value={editAnimalData.emoji} onChange={handleEditAnimalChange}>
+                                                            <option value="🐾">🐾</option>
+                                                            <option value="🐶">🐶</option>
+                                                            <option value="🐱">🐱</option>
+                                                            <option value="🐰">🐰</option>
+                                                            <option value="🦜">🦜</option>
+                                                            <option value="🐢">🐢</option>
+                                                            <option value="🐠">🐠</option>
+                                                            <option value="🐍">🐍</option>
+                                                            <option value="🐹">🐹</option>
+                                                            <option value="🐎">🐎</option>
+                                                        </select>
+                                                    </div>
+                                                </div>
+
+                                                <div style={{ display: "flex", gap: "10px", marginBottom: "10px" }}>
+                                                    <div className="form-group" style={{ flex: 1 }}>
+                                                        <label>Espécie <span style={{ color: "red" }}>*</span></label>
+                                                        <input style={{ width: "100%", padding: "8px", borderRadius: "5px", border: "1px solid #ccc" }} type="text" name="species" value={editAnimalData.species} onChange={handleEditAnimalChange} required />
+                                                    </div>
+                                                    <div className="form-group" style={{ flex: 1 }}>
+                                                        <label>Raça</label>
+                                                        <input style={{ width: "100%", padding: "8px", borderRadius: "5px", border: "1px solid #ccc" }} type="text" name="breed" value={editAnimalData.breed} onChange={handleEditAnimalChange} />
+                                                    </div>
+                                                </div>
+
+                                                <div style={{ display: "flex", gap: "10px", marginBottom: "10px" }}>
+                                                    <div className="form-group" style={{ flex: 1 }}>
+                                                        <label>Género / Sexo</label>
+                                                        <select style={{ width: "100%", padding: "8px", borderRadius: "5px", border: "1px solid #ccc", background: "white" }} name="gender" value={editAnimalData.gender} onChange={handleEditAnimalChange}>
+                                                            <option value="Desconhecido">Não especificado</option>
+                                                            <option value="Masculino">Masculino</option>
+                                                            <option value="Feminino">Feminino</option>
+                                                        </select>
+                                                    </div>
+                                                    <div className="form-group" style={{ flex: 1 }}>
+                                                        <label>Idade (Anos)</label>
+                                                        <input style={{ width: "100%", padding: "8px", borderRadius: "5px", border: "1px solid #ccc" }} type="number" name="age" value={editAnimalData.age} onChange={handleEditAnimalChange} min="0" />
+                                                    </div>
+                                                </div>
+
+                                                <div className="form-group" style={{ marginBottom: "10px" }}>
+                                                    <label>Comportamento</label>
+                                                    <textarea style={{ width: "100%", padding: "8px", borderRadius: "5px", border: "1px solid #ccc" }} name="behavior" rows="2" value={editAnimalData.behavior} onChange={handleEditAnimalChange} />
+                                                </div>
+
+                                                <div className="form-group" style={{ marginBottom: "15px" }}>
+                                                    <label>Problemas de Saúde / Alergias</label>
+                                                    <textarea style={{ width: "100%", padding: "8px", borderRadius: "5px", border: "1px solid #ccc" }} name="healthIssues" rows="2" value={editAnimalData.healthIssues} onChange={handleEditAnimalChange} />
+                                                </div>
+
+                                                <div style={{ display: "flex", justifyContent: "flex-end", gap: "10px" }}>
+                                                    <button type="submit" style={{ background: "#4B55E8", color: "white", padding: "6px 12px", border: "none", borderRadius: "5px", cursor: "pointer", fontSize: "12px" }}>Guardar Alterações</button>
+                                                    <button type="button" onClick={() => setEditingAnimalId(null)} style={{ background: "#999", color: "white", padding: "6px 12px", border: "none", borderRadius: "5px", cursor: "pointer", fontSize: "12px" }}>Cancelar</button>
+                                                </div>
+                                            </form>
+                                        ) : (
+                                            <>
+                                                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+                                                    <h4 style={{ margin: "0 0 5px 0", color: "#4B55E8", fontSize: "1.2rem" }}>
+                                                        <span style={{ fontSize: "1.4rem", marginRight: "5px" }}>{animal.emoji || '🐾'}</span>
+                                                        {animal.name}
+                                                    </h4>
+                                                    <button onClick={() => handleEditAnimalClick(animal)} style={{ background: "transparent", border: "none", color: "#666", cursor: "pointer", textDecoration: "underline", fontSize: "12px" }}>
+                                                        Editar
+                                                    </button>
+                                                </div>
+                                                <p style={{ margin: "0 0 5px 0", fontSize: "14px" }}><strong>Espécie:</strong> {animal.species} | <strong>Raça:</strong> {animal.breed || 'N/A'} | <strong>Sexo:</strong> {animal.gender} | <strong>Idade:</strong> {animal.age ? animal.age + ' anos' : 'N/A'}</p>
+                                                <p style={{ margin: "0", fontSize: "14px", color: "#555" }}><strong>Comportamento:</strong> {animal.behavior || 'Não definido'}</p>
+                                                {animal.healthIssues && (
+                                                    <p style={{ margin: "5px 0 0 0", fontSize: "14px", color: "#d32f2f" }}><strong>Avisos de Saúde:</strong> {animal.healthIssues}</p>
+                                                )}
+                                            </>
+                                        )}
                                     </li>
                                 ))}
                             </ul>
