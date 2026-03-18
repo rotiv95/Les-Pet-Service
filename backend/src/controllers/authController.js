@@ -49,3 +49,27 @@ export const register = async (req, res) => {
         res.status(500).json({ message: 'Server Error', error: error.message });
     }
 };
+
+export const login = async (req, res) => {
+    try {
+        const { email, password } = req.body;
+
+        // Encontrar utilizador pelo email
+        const user = await prisma.user.findUnique({ where: { email } });
+
+        if (user && (await bcrypt.compare(password, user.password))) {
+            // Devolver dados do utilizador + token novo
+            res.json({
+                id: user.id,
+                name: user.name,
+                email: user.email,
+                role: user.role,
+                token: generateToken(user.id, user.role),
+            });
+        } else {
+            res.status(401).json({ message: 'Invalid email or password' });
+        }
+    } catch (error) {
+        res.status(500).json({ message: 'Server Error', error: error.message });
+    }
+};
