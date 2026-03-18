@@ -1,0 +1,111 @@
+// Prisma Schema — Les Pet Services
+// Introspected from existing PostgreSQL database (Sequelize-generated)
+// Uses @@map to keep existing table/column names while using clean Prisma model names
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── Enums ──────────────────────────────────────────────────────
+
+enum UserRole {
+  Client
+  Partner
+  Staff
+
+  @@map("enum_Users_role")
+}
+
+enum UserGender {
+  Masculino
+  Feminino
+  Outro
+  NaoEspecificado @map("Não especificado")
+
+  @@map("enum_Users_gender")
+}
+
+enum AnimalGender {
+  Masculino
+  Feminino
+  Desconhecido
+
+  @@map("enum_Animals_gender")
+}
+
+enum PartnerStatus {
+  Pending
+  Approved
+  Rejected
+  Suspended
+
+  @@map("enum_PartnerProfiles_status")
+}
+
+// ─── Models ─────────────────────────────────────────────────────
+
+model User {
+  id                String          @id @default(uuid()) @db.Uuid
+  name              String          @db.VarChar(255)
+  email             String          @unique @db.VarChar(255)
+  password          String          @db.VarChar(255)
+  role              UserRole        @default(Client)
+  gender            UserGender?     @default(NaoEspecificado)
+  age               Int?
+  bio               String?
+  phoneNumber       String?         @db.VarChar(255)
+  profilePictureUrl String?         @db.VarChar(255)
+  isActive          Boolean?        @default(true)
+  createdAt         DateTime        @default(now()) @db.Timestamptz(6)
+  updatedAt         DateTime        @updatedAt @db.Timestamptz(6)
+
+  animals           Animal[]
+  partnerProfile    PartnerProfile?
+
+  @@map("Users")
+}
+
+model Animal {
+  id                String        @id @default(uuid()) @db.Uuid
+  name              String        @db.VarChar(255)
+  species           String        @db.VarChar(255)
+  breed             String?       @db.VarChar(255)
+  gender            AnimalGender? @default(Desconhecido)
+  age               Int?
+  emoji             String?       @default("🐾") @db.VarChar(10)
+  profilePictureUrl String?       @db.VarChar(255)
+  healthIssues      String?
+  behavior          String?
+  createdAt         DateTime      @default(now()) @db.Timestamptz(6)
+  updatedAt         DateTime      @updatedAt @db.Timestamptz(6)
+
+  ownerId           String?       @db.Uuid
+  owner             User?         @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  @@map("Animals")
+}
+
+model PartnerProfile {
+  id              String         @id @default(uuid()) @db.Uuid
+  phoneNumber     String?        @db.VarChar(255)
+  experienceYears Int?           @default(0)
+  providesSitting Boolean?       @default(false)
+  providesWalking Boolean?       @default(false)
+  providesTaxi    Boolean?       @default(false)
+  pricePerHour    Decimal?       @db.Decimal(10, 2)
+  averageRating   Decimal?       @default(0) @db.Decimal(3, 2)
+  totalReviews    Int?           @default(0)
+  status          PartnerStatus? @default(Pending)
+  createdAt       DateTime       @default(now()) @db.Timestamptz(6)
+  updatedAt       DateTime       @updatedAt @db.Timestamptz(6)
+
+  userId          String?        @unique @db.Uuid
+  user            User?          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("PartnerProfiles")
+}
