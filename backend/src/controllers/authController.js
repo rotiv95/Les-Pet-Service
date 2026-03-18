@@ -1,6 +1,6 @@
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import User from '../models/User.js';
+import prisma from '../config/prismaClient.js';
 
 const generateToken = (id, role) => {
     return jwt.sign({ id, role }, process.env.JWT_SECRET || 'secret123', {
@@ -13,7 +13,7 @@ export const register = async (req, res) => {
         const { name, email, password, role } = req.body;
 
         // Verificar se utilizador já existe
-        const userExists = await User.findOne({ where: { email } });
+        const userExists = await prisma.user.findUnique({ where: { email } });
         if (userExists) {
             return res.status(400).json({ message: 'User already exists' });
         }
@@ -25,11 +25,13 @@ export const register = async (req, res) => {
         // Criar utilizador
         const userRole = role === 'Partner' || role === 'Staff' ? role : 'Client'; // Epic 0: Registo Toggle
 
-        const user = await User.create({
-            name,
-            email,
-            password: hashedPassword,
-            role: userRole,
+        const user = await prisma.user.create({
+            data: {
+                name,
+                email,
+                password: hashedPassword,
+                role: userRole,
+            },
         });
 
         if (user) {
@@ -53,7 +55,7 @@ export const login = async (req, res) => {
         const { email, password } = req.body;
 
         // Encontrar utilizador pelo email
-        const user = await User.findOne({ where: { email } });
+        const user = await prisma.user.findUnique({ where: { email } });
 
         if (user && (await bcrypt.compare(password, user.password))) {
             // Devolver dados do utilizador + token novo

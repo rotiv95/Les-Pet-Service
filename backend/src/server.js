@@ -1,15 +1,13 @@
 import app from './app.js';
-import { connectDB } from './config/database.js';
-import User from './models/User.js'; // Importa para forçar o Sequelize a sincronizar esta tabela
-import PartnerProfile from './models/PartnerProfile.js'; // Sincroniza tabela PartnerProfile
-import Animal from './models/Animal.js'; // Sincroniza tabela Animal
+import prisma from './config/prismaClient.js';
 
 const PORT = process.env.PORT || 5000;
 
 const startServer = async () => {
   try {
-    // Liga e sincroniza a Base de Dados
-    await connectDB();
+    // Testar conexão à Base de Dados via Prisma
+    await prisma.$connect();
+    console.log('✅ PostgreSQL Database connected successfully via Prisma.');
 
     // Inicia o Express
     app.listen(PORT, () => {
@@ -20,5 +18,16 @@ const startServer = async () => {
     process.exit(1);
   }
 };
+
+// Graceful shutdown — desconectar o Prisma ao parar o processo
+process.on('SIGINT', async () => {
+  await prisma.$disconnect();
+  process.exit(0);
+});
+
+process.on('SIGTERM', async () => {
+  await prisma.$disconnect();
+  process.exit(0);
+});
 
 startServer();

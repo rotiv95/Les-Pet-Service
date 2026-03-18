@@ -1,14 +1,13 @@
-import User from '../models/User.js';
-import Animal from '../models/Animal.js';
+import prisma from '../config/prismaClient.js';
 
 // @desc    Obter todos os utilizadores
 // @route   GET /api/admin/users
 // @access  Private/Admin
 export const getAllUsers = async (req, res) => {
     try {
-        const users = await User.findAll({
-            attributes: { exclude: ['password'] },
-            order: [['createdAt', 'DESC']]
+        const users = await prisma.user.findMany({
+            omit: { password: true },
+            orderBy: { createdAt: 'desc' },
         });
         res.json(users);
     } catch (error) {
@@ -22,7 +21,9 @@ export const getAllUsers = async (req, res) => {
 // @access  Private/Admin
 export const toggleUserStatus = async (req, res) => {
     try {
-        const user = await User.findByPk(req.params.id);
+        const user = await prisma.user.findUnique({
+            where: { id: req.params.id },
+        });
 
         if (!user) {
             return res.status(404).json({ message: 'Utilizador não encontrado.' });
@@ -33,16 +34,18 @@ export const toggleUserStatus = async (req, res) => {
             return res.status(400).json({ message: 'Não é possível suspender a própria conta.' });
         }
 
-        user.isActive = !user.isActive;
-        await user.save();
+        const updatedUser = await prisma.user.update({
+            where: { id: user.id },
+            data: { isActive: !user.isActive },
+        });
 
         res.json({
-            message: `Conta do utilizador ${user.isActive ? 'ativada' : 'suspensa'} com sucesso.`, user: {
-                id: user.id,
-                name: user.name,
-                email: user.email,
-                role: user.role,
-                isActive: user.isActive
+            message: `Conta do utilizador ${updatedUser.isActive ? 'ativada' : 'suspensa'} com sucesso.`, user: {
+                id: updatedUser.id,
+                name: updatedUser.name,
+                email: updatedUser.email,
+                role: updatedUser.role,
+                isActive: updatedUser.isActive
             }
         });
     } catch (error) {
@@ -56,10 +59,10 @@ export const toggleUserStatus = async (req, res) => {
 // @access  Private/Admin
 export const getStats = async (req, res) => {
     try {
-        const totalUsers = await User.count();
-        const totalClients = await User.count({ where: { role: 'Client' } });
-        const totalPartners = await User.count({ where: { role: 'Partner' } });
-        const totalAnimals = await Animal.count();
+        const totalUsers = await prisma.user.count();
+        const totalClients = await prisma.user.count({ where: { role: 'Client' } });
+        const totalPartners = await prisma.user.count({ where: { role: 'Partner' } });
+        const totalAnimals = await prisma.animal.count();
 
         // Para já mock metrics para preencher o Dashboard inicial, até ligarmos reservas
         res.json({
