@@ -97,6 +97,14 @@ function Header() {
               {isDropdownOpen && (
                 <div className="dropdown-menu" style={{ position: 'absolute', top: '100%', right: '0', background: 'rgba(255, 255, 255, 0.95)', backdropFilter: 'blur(10px)', border: '1px solid rgba(0,0,0,0.1)', borderRadius: '12px', padding: '10px', minWidth: '200px', boxShadow: '0 10px 30px rgba(0,0,0,0.1)', zIndex: 1000, marginTop: '10px' }}>
                   <button
+                    className="dropdown-item"
+                    onClick={() => handleMenuClick('Meu Perfil')}
+                    style={{ width: '100%', padding: '10px', textAlign: 'left', border: 'none', background: 'none', cursor: 'pointer', fontSize: '14px', fontWeight: '500', borderRadius: '8px', marginBottom: '5px' }}
+                  >
+                    Meu Perfil
+                  </button>
+                  <hr style={{ border: 'none', borderTop: '1px solid #eee', margin: '5px 0' }} />
+                  <button
                     className="dropdown-item logout"
                     onClick={() => handleMenuClick('Logout')}
                     style={{ width: '100%', padding: '10px', textAlign: 'left', border: 'none', background: 'none', cursor: 'pointer', fontSize: '14px', fontWeight: '600', color: '#e74c3c', borderRadius: '8px' }}
