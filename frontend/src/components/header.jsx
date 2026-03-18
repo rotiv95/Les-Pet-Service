@@ -103,7 +103,23 @@ function Header() {
                   >
                     Meu Perfil
                   </button>
+                  <button
+                    className="dropdown-item"
+                    onClick={() => handleMenuClick('Antigas Atividades')}
+                    style={{ width: '100%', padding: '10px', textAlign: 'left', border: 'none', background: 'none', cursor: 'pointer', fontSize: '14px', fontWeight: '500', borderRadius: '8px', marginBottom: '5px' }}
+                  >
+                    Atividade Recente
+                  </button>
                   <hr style={{ border: 'none', borderTop: '1px solid #eee', margin: '5px 0' }} />
+                  {user.role === 'Staff' && (
+                    <button
+                      className="dropdown-item"
+                      onClick={() => handleMenuClick('Painel de Administração')}
+                      style={{ width: '100%', padding: '10px', textAlign: 'left', border: 'none', background: 'none', cursor: 'pointer', fontSize: '14px', fontWeight: 'bold', borderRadius: '8px', marginBottom: '5px', color: '#3498db' }}
+                    >
+                      Painel de Admin
+                    </button>
+                  )}
                   <button
                     className="dropdown-item logout"
                     onClick={() => handleMenuClick('Logout')}

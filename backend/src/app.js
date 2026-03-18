@@ -7,6 +7,7 @@ dotenv.config();
 import authRoutes from './routes/authRoutes.js';
 import userRoutes from './routes/userRoutes.js';
 import animalRoutes from './routes/animalRoutes.js';
+import adminRoutes from './routes/adminRoutes.js';
 
 const app = express();
 
@@ -22,6 +23,7 @@ app.use(cors({
 app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/animals', animalRoutes);
+app.use('/api/admin', adminRoutes);
 
 // Basic route para testar rapidamente se o backend está vivo
 app.get('/api/health', (req, res) => {
