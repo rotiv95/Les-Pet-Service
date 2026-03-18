@@ -4,6 +4,8 @@ import dotenv from 'dotenv';
 // Importa primeiro as configurações para que fiquem ativas
 dotenv.config();
 
+import authRoutes from './routes/authRoutes.js';
+
 const app = express();
 
 // Middlewares
@@ -13,6 +15,9 @@ app.use(cors({
   origin: process.env.FRONTEND_URL || 'http://localhost:3000',
   credentials: true
 }));
+
+// Rotas da API
+app.use('/api/auth', authRoutes);
 
 // Basic route para testar rapidamente se o backend está vivo
 app.get('/api/health', (req, res) => {
