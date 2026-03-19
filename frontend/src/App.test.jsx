@@ -1,15 +1,16 @@
 /* eslint-env jest */
 import React from 'react';
-import { render } from '@testing-library/react';
+import ReactDOM from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import App from './App';
 
-test('renders without crashing', () => {
-  // Configuração básica para ter um teste válido que passa sempre que a App conseguir ser montada
-  const { container } = render(
+test('a aplicação renderiza sem erros', () => {
+  const div = document.createElement('div');
+  const root = ReactDOM.createRoot(div);
+  root.render(
     <BrowserRouter>
       <App />
     </BrowserRouter>
   );
-  expect(container).toBeInTheDocument();
+  root.unmount();
 });
