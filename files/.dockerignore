@@ -1,0 +1,47 @@
+# ========================================
+# .dockerignore — Les Pet Services
+# SCRUM-94: Evitar copiar ficheiros desnecessários para o Docker build
+# ========================================
+
+# Dependências (serão instaladas dentro do container)
+node_modules
+*/node_modules
+
+# Ficheiros de ambiente (cada container usa as suas variáveis)
+.env
+.env.local
+.env.*.local
+backend/.env
+frontend/.env
+
+# Git
+.git
+.gitignore
+
+# IDE / Editor
+.vscode
+.idea
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+
+# Build outputs (o container faz build próprio)
+frontend/build
+frontend/dist
+
+# Testes e documentação (não precisamos no container)
+coverage
+*.md
+!README.md
+
+# Docker (evitar recursão)
+docker-compose.yml
+Dockerfile*

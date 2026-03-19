@@ -1,0 +1,84 @@
+# ========================================
+# docker-compose.yml — Les Pet Services
+# SCRUM-92: Orquestração dos 3 serviços (Frontend + Backend + PostgreSQL)
+# SCRUM-93: Volumes persistentes e rede interna
+# ========================================
+
+services:
+
+  # ── PostgreSQL Database ──────────────────────────────────
+  db:
+    image: postgres:17-alpine
+    container_name: lps-database
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: les_pet_services
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: adminmarti
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data    # Volume persistente para dados
+    networks:
+      - lps-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # ── Backend (Node.js + Express + Sequelize) ──────────────
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: lps-backend
+    restart: unless-stopped
+    environment:
+      PORT: 5000
+      DB_NAME: les_pet_services
+      DB_USER: postgres
+      DB_PASSWORD: adminmarti
+      DB_HOST: db                          # Nome do serviço PostgreSQL na rede Docker
+      JWT_SECRET: super_secret_key_123
+      FRONTEND_URL: http://localhost:3000
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./backend:/app                     # Hot-reload: alterações locais reflectem no container
+      - /app/node_modules                  # Proteger node_modules do container
+    depends_on:
+      db:
+        condition: service_healthy          # Só arranca quando o PostgreSQL estiver pronto
+    networks:
+      - lps-network
+
+  # ── Frontend (React / Create React App) ──────────────────
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: lps-frontend
+    restart: unless-stopped
+    environment:
+      REACT_APP_API_URL: http://localhost:5000/api
+      WATCHPACK_POLLING: "true"            # Hot-reload dentro do Docker (Linux/WSL)
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./frontend:/app                    # Hot-reload: alterações locais reflectem no container
+      - /app/node_modules                  # Proteger node_modules do container
+    depends_on:
+      - backend
+    networks:
+      - lps-network
+
+# ── Volumes Persistentes ───────────────────────────────────
+volumes:
+  pgdata:
+    driver: local                          # Dados do PostgreSQL sobrevivem a docker-compose down
+
+# ── Rede Interna ───────────────────────────────────────────
+networks:
+  lps-network:
+    driver: bridge                         # Todos os containers comunicam entre si por nome
