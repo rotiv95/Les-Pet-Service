@@ -57,12 +57,12 @@
 **Purpose**: REST API serving data and business logic
 
 **Key Directories**:
-- `config/` - Database, environment, and app configuration
-- `controllers/` - Request handling logic for each resource
-- `models/` - Database schemas (MongoDB/Mongoose or SQL ORM models)
+- `config/` - Database connection and Prisma client instance
+- `controllers/` - Request handling logic (using Prisma client)
 - `routes/` - API endpoint definitions
 - `middleware/` - Authentication, validation, error handling
 - `utils/` - Helper functions, validators, database utilities
+- `prisma/` - Prisma schema definitions and database migrations
 
 **Naming Convention**: camelCase for variables and functions (e.g., `getUserBookings()`, `createServiceBooking()`)
 
@@ -159,9 +159,9 @@ backend/
 - [ ] Implement backend API routes for authentication
 - [ ] Create authentication pages (Login, Register) in Portuguese
 - [ ] Implement booking form and flow
-- [ ] Create user profile page
-- [ ] Database connection implementation (MongoDB or PostgreSQL)
-- [ ] User model and authentication system (JWT)
+- [x] Database connection implementation (PostgreSQL with Prisma)
+- [x] User model and authentication system (JWT)
+- [x] Service model and CRUD operations (Partially done, Animal model done)
 - [ ] Service model and CRUD operations
 - [ ] Booking model and CRUD operations
 - [ ] Error handling and validation middleware
@@ -232,16 +232,22 @@ App
 
 ### When Starting Development
 1. Pull latest changes from repository
-2. Ensure environment variables are set in .env
+2. Ensure environment variables are set in .env (including Prisma `DATABASE_URL`)
 3. Install dependencies: `npm install` (if package-lock.json updated)
-4. Start backend: `npm run dev` (from backend folder)
-5. Start frontend: `npm start` (from frontend folder)
+4. Verify Prisma Client is synced: `npm run prisma:generate` (inside backend)
+5. Start backend: `npm run dev` (from backend folder)
+6. Start frontend: `npm start` (from frontend folder)
+
+### Managing the Database (Prisma)
+- **View/Edit Data**: Run `npm run prisma:studio` in the backend folder to open the visual UI at `http://localhost:5555`.
+- **Change Schema**: Edit `backend/prisma/schema.prisma`.
+- **Apply Schema Changes**: Run `npm run prisma:migrate` (inside backend) to create and apply a migration.
 
 ### When Adding Features
 1. Create feature branch: `git checkout -b feature/featureName`
 2. Make changes following code standards
-3. Test locally
-4. Update AI-README if adding new patterns or major changes
+3. If database models changed, run the Prisma migration
+4. Test locally
 5. Create pull request with clear description
 
 ### When Debugging
@@ -286,10 +292,11 @@ App
 - Error handling: Standardized error response format
 - CORS: Configured to allow frontend origin
 
-### Database Connection
-- Connection string in environment variables
-- Models defined in backend/src/models
-- Migrations/seeds managed in database config
+### Database Connection (Prisma & PostgreSQL)
+- PostgreSQL database URL configured in backend `DATABASE_URL` (.env).
+- Prisma configuration and schema defined in `backend/prisma/schema.prisma`.
+- The Prisma Client is imported as a singleton from `backend/src/config/prismaClient.js`.
+- Use `npm run prisma:studio` to visually inspect database changes during development.
 
 ---
 
