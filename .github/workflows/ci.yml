@@ -21,7 +21,7 @@ jobs:
 
       # --- BACKEND ---
       - name: Instalar dependências (backend)
-        run: npm install
+        run: npm ci
         working-directory: ./backend
 
       - name: Lint (backend)
@@ -37,7 +37,7 @@ jobs:
 
       # --- FRONTEND ---
       - name: Instalar dependências (frontend)
-        run: npm install --legacy-peer-deps
+        run: npm ci --legacy-peer-deps
         working-directory: ./frontend
 
       - name: Lint (frontend)
