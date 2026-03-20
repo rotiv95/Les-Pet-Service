@@ -33,9 +33,9 @@ export const updateUserProfile = async (req, res) => {
         const dataToUpdate = {};
         if (req.body.name) dataToUpdate.name = req.body.name;
         if (req.body.gender) dataToUpdate.gender = req.body.gender;
-        if (req.body.age) dataToUpdate.age = req.body.age;
-        if (req.body.bio) dataToUpdate.bio = req.body.bio;
-        if (req.body.phoneNumber) dataToUpdate.phoneNumber = req.body.phoneNumber;
+        if (req.body.age) dataToUpdate.age = parseInt(req.body.age);
+        if (req.body.bio !== undefined) dataToUpdate.bio = req.body.bio;
+        if (req.body.phoneNumber !== undefined) dataToUpdate.phoneNumber = req.body.phoneNumber;
         if (req.body.profilePictureUrl) dataToUpdate.profilePictureUrl = req.body.profilePictureUrl;
 
         if (req.body.password) {
