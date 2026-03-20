@@ -64,7 +64,7 @@ function Profile() {
                 setProfile(data);
                 setFormData({
                     name: data.name || '',
-                    gender: data.gender || 'Não especificado',
+                    gender: data.gender || 'NaoEspecificado',
                     age: data.age || '',
                     bio: data.bio || '',
                     phoneNumber: data.phoneNumber || '',
@@ -240,7 +240,7 @@ function Profile() {
                                     <option value="Masculino">Masculino</option>
                                     <option value="Feminino">Feminino</option>
                                     <option value="Outro">Outro</option>
-                                    <option value="Não especificado">Não especificado</option>
+                                    <option value="NaoEspecificado">Não especificado</option>
                                 </select>
                             </div>
 

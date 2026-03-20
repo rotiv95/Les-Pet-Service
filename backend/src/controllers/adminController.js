@@ -62,6 +62,7 @@ export const getStats = async (req, res) => {
         const totalUsers = await prisma.user.count();
         const totalClients = await prisma.user.count({ where: { role: 'Client' } });
         const totalPartners = await prisma.user.count({ where: { role: 'Partner' } });
+        const totalStaff = await prisma.user.count({ where: { role: 'Staff' } });
         const totalAnimals = await prisma.animal.count();
 
         // Para já mock metrics para preencher o Dashboard inicial, até ligarmos reservas
@@ -69,7 +70,8 @@ export const getStats = async (req, res) => {
             users: {
                 total: totalUsers,
                 clients: totalClients,
-                partners: totalPartners
+                partners: totalPartners,
+                staff: totalStaff
             },
             animals: {
                 total: totalAnimals
