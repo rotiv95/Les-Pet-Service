@@ -1,9 +1,11 @@
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
+import crypto from 'crypto';
 import prisma from '../config/prismaClient.js';
+import { sendPasswordResetEmail } from '../config/emailService.js';
 
 const generateToken = (id, role) => {
-    return jwt.sign({ id, role }, process.env.JWT_SECRET || 'secret123', {
+    return jwt.sign({ id, role }, process.env.JWT_SECRET || 'super_secret_key_123', {
         expiresIn: '30d',
     });
 };
@@ -23,7 +25,7 @@ export const register = async (req, res) => {
         const hashedPassword = await bcrypt.hash(password, salt);
 
         // Criar utilizador
-        const userRole = role === 'Partner' || role === 'Staff' ? role : 'Client'; // Epic 0: Registo Toggle
+        const userRole = role === 'Partner' ? 'Partner' : 'Client'; // Staff só pode ser criado internamente
 
         const user = await prisma.user.create({
             data: {
@@ -69,6 +71,66 @@ export const login = async (req, res) => {
         } else {
             res.status(401).json({ message: 'Invalid email or password' });
         }
+    } catch (error) {
+        res.status(500).json({ message: 'Server Error', error: error.message });
+    }
+};
+
+export const forgotPassword = async (req, res) => {
+    try {
+        const { email } = req.body;
+
+        const user = await prisma.user.findUnique({ where: { email } });
+        if (!user) {
+            // Resposta genérica para não revelar se o email existe
+            return res.json({ message: 'Se esse email existir, receberás um link em breve.' });
+        }
+
+        const token = crypto.randomBytes(32).toString('hex');
+        const expiry = new Date(Date.now() + 60 * 60 * 1000); // 1 hora
+
+        await prisma.user.update({
+            where: { email },
+            data: { passwordResetToken: token, passwordResetExpiry: expiry },
+        });
+
+        const resetLink = `${process.env.FRONTEND_URL}/reset-password?token=${token}`;
+        await sendPasswordResetEmail(email, resetLink);
+
+        res.json({ message: 'Se esse email existir, receberás um link em breve.' });
+    } catch (error) {
+        res.status(500).json({ message: 'Server Error', error: error.message });
+    }
+};
+
+export const resetPassword = async (req, res) => {
+    try {
+        const { token, password } = req.body;
+
+        const user = await prisma.user.findFirst({
+            where: {
+                passwordResetToken: token,
+                passwordResetExpiry: { gt: new Date() },
+            },
+        });
+
+        if (!user) {
+            return res.status(400).json({ message: 'Token inválido ou expirado.' });
+        }
+
+        const salt = await bcrypt.genSalt(10);
+        const hashedPassword = await bcrypt.hash(password, salt);
+
+        await prisma.user.update({
+            where: { id: user.id },
+            data: {
+                password: hashedPassword,
+                passwordResetToken: null,
+                passwordResetExpiry: null,
+            },
+        });
+
+        res.json({ message: 'Palavra-passe atualizada com sucesso.' });
     } catch (error) {
         res.status(500).json({ message: 'Server Error', error: error.message });
     }
