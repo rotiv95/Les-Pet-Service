@@ -14,12 +14,12 @@ export const protect = async (req, res, next) => {
             });
             next();
         } catch (error) {
-            res.status(401).json({ message: 'Not authorized, token failed' });
+            return res.status(401).json({ message: 'Not authorized, token failed' });
         }
     }
 
     if (!token) {
-        res.status(401).json({ message: 'Not authorized, no token' });
+        return res.status(401).json({ message: 'Not authorized, no token' });
     }
 };
 
@@ -27,6 +27,16 @@ export const adminOnly = (req, res, next) => {
     if (req.user && req.user.role === 'Staff') {
         next();
     } else {
-        res.status(403).json({ message: 'Not authorized as an Admin' });
+        res.status(403).json({ message: 'Access denied. Staff only.' });
     }
+};
+
+export const authorizeRole = (...roles) => {
+    return (req, res, next) => {
+        if (req.user && roles.includes(req.user.role)) {
+            next();
+        } else {
+            res.status(403).json({ message: `Access denied. Required role: ${roles.join(' or ')}` });
+        }
+    };
 };
