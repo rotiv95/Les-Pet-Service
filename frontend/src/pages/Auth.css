@@ -106,3 +106,66 @@
 .auth-container a:hover {
   text-decoration: underline;
 }
+
+.password-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.password-wrapper input {
+  flex: 1;
+  padding-right: 48px;
+}
+
+.password-toggle {
+  position: absolute;
+  right: 14px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  color: #888;
+  font-size: 18px;
+  transition: color 0.2s;
+}
+
+.password-toggle:hover {
+  color: #4B55E8;
+}
+
+/* Inline field error message */
+.field-error {
+  display: block;
+  margin-top: 5px;
+  font-size: 12px;
+  color: #e53e3e;
+  font-weight: 500;
+}
+
+/* Red border on invalid inputs */
+.auth-form input.input-error {
+  border-color: #e53e3e;
+  background: rgba(229, 62, 62, 0.04);
+}
+
+.auth-form input.input-error:focus {
+  border-color: #e53e3e;
+  box-shadow: 0 0 0 4px rgba(229, 62, 62, 0.1);
+}
+
+/* Disabled submit button */
+.auth-btn:disabled {
+  background-color: #a0aec0;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.auth-btn:disabled:hover {
+  background-color: #a0aec0;
+  transform: none;
+  box-shadow: none;
+}
