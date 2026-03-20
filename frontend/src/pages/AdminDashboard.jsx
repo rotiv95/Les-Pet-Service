@@ -77,7 +77,7 @@ function AdminDashboard() {
                         <h3>Total Utilizadores</h3>
                         <p className="stat-value">{stats.users.total}</p>
                         <div className="stat-details">
-                            <span>{stats.users.clients} Clientes</span> | <span>{stats.users.partners} Parceiros</span>
+                            <span>{stats.users.clients} Clientes</span> | <span>{stats.users.partners} Parceiros</span> | <span>{stats.users.staff} Staff</span>
                         </div>
                     </div>
                     <div className="stat-card">
