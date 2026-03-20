@@ -60,9 +60,11 @@ model User {
   bio               String?
   phoneNumber       String?         @db.VarChar(255)
   profilePictureUrl String?         @db.VarChar(255)
-  isActive          Boolean?        @default(true)
-  createdAt         DateTime        @default(now()) @db.Timestamptz(6)
-  updatedAt         DateTime        @updatedAt @db.Timestamptz(6)
+  isActive              Boolean?        @default(true)
+  passwordResetToken    String?         @db.VarChar(255)
+  passwordResetExpiry   DateTime?       @db.Timestamptz(6)
+  createdAt             DateTime        @default(now()) @db.Timestamptz(6)
+  updatedAt             DateTime        @updatedAt @db.Timestamptz(6)
 
   animals           Animal[]
   partnerProfile    PartnerProfile?
