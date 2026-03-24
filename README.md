@@ -1,6 +1,6 @@
 # WePet4You (Les Pet Services)
 
-Uma aplicação web full-stack abrangente para gerir serviços de cuidados de animais de estimação. Este projeto é construído com React (Frontend) e Node.js/Express (Backend) com Prisma ORM. Serve como uma plataforma onde os donos de animais podem marcar vários serviços, e os prestadores podem oferecer os seus cuidados.
+Uma aplicação web full-stack abrangente para gerir serviços de cuidados de animais de estimação. Este projeto é construído com React (Frontend) e Node.js/Express (Backend) com Prisma ORM, tudo orquestrado por Docker. Serve como uma plataforma onde os donos de animais podem marcar vários serviços, e os prestadores podem oferecer os seus cuidados.
 
 ---
 
@@ -13,6 +13,7 @@ Uma aplicação web full-stack abrangente para gerir serviços de cuidados de an
 - [Primeiros Passos](#primeiros-passos)
 - [Executar a Aplicação](#executar-a-aplicação)
 - [Gerir a Base de Dados (Prisma)](#gerir-a-base-de-dados-prisma)
+- [Estratégia de Branching (Git)](#estratégia-de-branching-git)
 - [Documentação da API](#documentação-da-api)
 
 ---
@@ -33,19 +34,24 @@ Les Pet Services (ou WePet4You) é uma plataforma web desenvolvida para gerir e 
 ## Tecnologias Utilizadas
 
 ### Frontend
-- **React** (v18.2.0) - Biblioteca para interfaces de utilizador interativas.
-- **React Router** (v6.17.0) - Para navegação nas páginas do site.
-- **Axios** (v1.6.2) - Cliente HTTP para fazer pedidos à API do backend.
+- **React** (v18.2.0) — Biblioteca para interfaces de utilizador interativas.
+- **React Router** (v6.17.0) — Para navegação nas páginas do site.
+- **Axios** (v1.6.2) — Cliente HTTP para fazer pedidos à API do backend.
 
 ### Backend
-- **Node.js** - Ambiente de execução JavaScript do lado do servidor.
-- **Express.js** (v4.18.2) - Estrutura ultra-rápida (framework) usada para criar as portas da API.
-- **JWT (jsonwebtoken)** - Para manter as contas de utilizador seguras (autenticação).
-- **bcryptjs** - Encriptação das palavras-passe (passwords) na base de dados.
+- **Node.js** — Ambiente de execução JavaScript do lado do servidor.
+- **Express.js** (v4.18.2) — Framework ultra-rápido usado para criar as rotas da API.
+- **JWT (jsonwebtoken)** — Para manter as contas de utilizador seguras (autenticação).
+- **bcryptjs** — Encriptação das palavras-passe na base de dados.
 
 ### Base de Dados
-- **PostgreSQL** - Sistema robusto e relacional para guardar todas as informações e contas do sistema.
-- **Prisma ORM** - Uma ferramenta moderna e avançada para o Node.js que conecta e gera tabelas na base de dados automaticamente, permitindo-nos gerir os dados de maneira 100% segura sem usar código SQL complicado.
+- **PostgreSQL** — Sistema robusto e relacional para guardar todas as informações e contas do sistema.
+- **Prisma ORM** — Ferramenta moderna para Node.js que conecta e gera tabelas na base de dados automaticamente, permitindo gerir os dados de forma segura sem usar código SQL complicado.
+
+### DevOps / Infraestrutura
+- **Docker & Docker Compose** — Contém toda a aplicação (frontend, backend e base de dados) em containers isolados. Um único comando lança o ambiente completo.
+- **Git & GitHub** — Controlo de versões com estratégia de branching `main` → `develop` → `feature/`.
+- **Jira** — Gestão de sprints e user stories (projeto `SCRUM`).
 
 ---
 
@@ -56,7 +62,9 @@ Antes de começar, certifique-se de que tem o seguinte instalado no seu computad
 1. **Editor de Código**: Recomendamos o [Visual Studio Code](https://code.visualstudio.com/).
 2. **Git**: Para transferir e trabalhar com o projeto ([Download](https://git-scm.com/)).
 3. **Node.js**: É obrigatório instalar a versão "LTS" ([Instalar Node.js](https://nodejs.org/)).
-4. **PostgreSQL**: Precisa de estar a correr localmente na porta normal (`5432`) no seu PC.
+4. **Docker Desktop**: Para correr a aplicação com containers ([Download](https://www.docker.com/products/docker-desktop/)).
+
+> **Nota**: Com Docker, **não é necessário** instalar PostgreSQL no seu computador — a base de dados corre automaticamente dentro de um container.
 
 ---
 
@@ -64,92 +72,139 @@ Antes de começar, certifique-se de que tem o seguinte instalado no seu computad
 
 ```text
 les-pet-services/
-├── frontend/                    # Navegador/Site criado em React
+├── .dockerignore                # Ficheiros excluídos do Docker build
+├── docker-compose.yml           # Orquestração dos 3 containers
+├── test-docker.sh               # Script de verificação do ambiente
+│
+├── frontend/                    # Site criado em React
+│   ├── Dockerfile               # Imagem Docker do frontend
 │   ├── public/                  # Ficheiros e imagens estáticas
 │   ├── src/                     # Código e ecrãs do frontend
-│   └── package.json             # Dependências de pacotes do frontend
+│   └── package.json             # Dependências do frontend
 │
 ├── backend/                     # API Servidor em Node.js
+│   ├── Dockerfile               # Imagem Docker do backend
 │   ├── prisma/                  # Definições das Tabelas da Base de Dados
-│   │   └── schema.prisma        # Ficheiro principal onde definimos todas as tabelas!
-│   ├── src/                     # Rotas e controladores que respondem ao site
+│   │   └── schema.prisma        # Ficheiro principal com todas as tabelas
+│   ├── src/                     # Rotas e controladores da API
 │   ├── package.json             # Dependências do backend
-│   └── .env.example             # Exemplo/Modelo das chaves secretas do servidor
+│   └── .env.example             # Modelo das variáveis de ambiente
 │
-├── README.md                    # O ficheiro que está a ler agora
-└── AI-README.md                 # Manual de diretrizes avançadas e contexto técnico
+├── README.md                    # Este ficheiro
+└── AI-README.md                 # Contexto técnico avançado
 ```
 
 ---
 
 ## Primeiros Passos
 
-**1. Transferir o projeto para a sua máquina:**
+### Opção 1 — Com Docker (Recomendado)
+
+Esta é a forma mais rápida e simples. Um único comando lança o PostgreSQL, o backend e o frontend, tudo junto.
+
+**1. Transferir o projeto:**
 ```bash
-git clone <url-do-seu-repositorio>
+git clone https://github.com/rotiv95/les-pet-services.git
 cd les-pet-services
 ```
 
-**2. Instalar e Ligar o Servidor (Backend):**
+**2. Configurar variáveis de ambiente:**
+```bash
+cd backend
+cp .env.example .env
+```
+Abra o ficheiro `.env` e confirme que a `DATABASE_URL` aponta para o serviço Docker do PostgreSQL:
+```env
+DATABASE_URL="postgresql://adminmarti:les_pet_services@db:5432/les_pet_services"
+```
+
+**3. Lançar tudo com Docker Compose:**
+```bash
+cd ..
+docker compose up --build
+```
+
+> **Nota macOS**: A porta 5000 pode estar ocupada pelo AirPlay Receiver. O `docker-compose.yml` já remapeia o backend para a porta **5001** externamente. Se tiver problemas, pode desativar o AirPlay Receiver em *Definições do Sistema → AirDrop & Handoff*.
+
+Após o build, os serviços ficam disponíveis em:
+
+| Serviço    | URL                         | Container        |
+|------------|-----------------------------|------------------|
+| Frontend   | http://localhost:3000       | `lps-frontend`   |
+| Backend    | http://localhost:5001       | `lps-backend`    |
+| PostgreSQL | localhost:5432              | `lps-database`   |
+
+**4. Verificar que tudo está a correr:**
+```bash
+chmod +x test-docker.sh
+./test-docker.sh
+```
+
+**5. Para parar tudo:**
+```bash
+docker compose down
+```
+> Para parar e **apagar os dados** da base de dados: `docker compose down -v`
+
+---
+
+### Opção 2 — Sem Docker (Instalação Manual)
+
+Se preferir não usar Docker, precisa de ter **PostgreSQL** instalado e a correr localmente na porta `5432`.
+
+**1. Transferir o projeto:**
+```bash
+git clone https://github.com/rotiv95/les-pet-services.git
+cd les-pet-services
+```
+
+**2. Instalar e ligar o Backend:**
 ```bash
 cd backend
 npm install
 cp .env.example .env
 ```
-*(Abra o ficheiro `.env` não-oculto na nova cópia e altere a `DATABASE_URL` do Prisma para coincidir com o username e senha do seu próprio PostgreSQL local).*
-
-Depois de ajustar a Base de Dados no `.env`:
-```bash
-npm run prisma:generate    # Essencial na primeira vez para criar o leitor Prisma
-npm run dev                # Liga o servidor de desenvolvimento
+Abra o `.env` e altere a `DATABASE_URL` para apontar ao seu PostgreSQL local:
+```env
+DATABASE_URL="postgresql://SEU_USER:SUA_PASSWORD@localhost:5432/les_pet_services"
 ```
 
-**3. Ligar o Site (Frontend) (Num terminal SEPARADO):**
+Depois:
+```bash
+npm run prisma:generate
+npm run prisma:migrate
+npm run dev
+```
+
+**3. Ligar o Frontend (num terminal separado):**
 ```bash
 cd frontend
 npm install
 npm start
 ```
-Após isso, o site deverá abrir automaticamente em `http://localhost:3000`.
 
----
-
-## Gerir a Base de Dados (O poder do Prisma)
-
-Na nossa aplicação usamos os comandos automáticos do **Prisma ORM** para comandar o nosso PostgreSQL.
-Certifique-se de que está sempre dentro da pasta `backend/` antes de executar qualquer destes comandos.
-
-### Visão e Gestão de Dados Fáceis (`prisma:studio`)
-```bash
-npm run prisma:studio
-```
-> 🖥️ **O que faz?** Este é o seu melhor amigo. Vai abrir instantaneamente um site de gestão (`http://localhost:5555`) feito pelo Prisma. Pode usá-lo para visualizar rapidamente quem já está registado na sua base de dados, apagar contas banidas temporariamente, ver tabelas de animais de estimação, ou testar novas inserções manuais nas colunas, tal e qual como funcionaria no Excel.
-
-### Alterar e Criar Tabelas (`prisma:migrate`)
-```bash
-npm run prisma:migrate
-```
-> 🏗️ **O que faz?** Sempre que abrir o ficheiro `schema.prisma` e adicionar um modelo novo (exemplo: criar a tabela `Reservas`), tem de rodar este comando a seguir. Ele automaticamente compara as mudanças que escreveu no Prisma com o estado atual do Postgres e cria a tabela nova na sua Base de Dados permanentemente.
-
-### Re-atualizar o Leitor (`prisma:generate`)
-```bash
-npm run prisma:generate
-```
-> 🔄 **O que faz?** Atualiza o cliente interno de NodeJS sempre que mudou a arquitetura do banco de dados na migração em cima, para que o Node.js compreenda e saiba preencher automagicamente as propriedades das tabelas antigas e novas com 100% de previsão visual no VS Code.
+O site abre automaticamente em `http://localhost:3000`.
 
 ---
 
 ## Executar a Aplicação (Uso Diário)
 
-Para correr a app todos os dias (abra sempre 2 guias de terminal no VS Code):
+### Com Docker
+```bash
+cd les-pet-services
+docker compose up
+```
+> Use `docker compose up --build` se tiver alterado dependências no `package.json` ou os Dockerfiles.
 
-**Terminal 1 (A "Casa de Máquinas/Backend"):**
+### Sem Docker (2 terminais)
+
+**Terminal 1 — Backend:**
 ```bash
 cd les-pet-services/backend
 npm run dev
 ```
 
-**Terminal 2 (O "Palco/Frontend"):**
+**Terminal 2 — Frontend:**
 ```bash
 cd les-pet-services/frontend
 npm start
@@ -157,18 +212,117 @@ npm start
 
 ---
 
-## Documentação da API
+## Gerir a Base de Dados (O Poder do Prisma)
 
-Principais endpoints RESTful que a aplicação serve neste momento:
+Certifique-se de que está dentro da pasta `backend/` antes de executar estes comandos.
 
-| Recurso               | Caminho Base      |
-|-----------------------|-------------------|
-| Autenticação (Login)  | `/api/auth`       |
-| Utilizadores          | `/api/users`      |
-| Cuidadores e Pets     | `/api/animals`    |
-| Reservas e Serviços   | `/api/bookings`   |
+### Visualizar e Gerir Dados (`prisma:studio`)
+```bash
+npm run prisma:studio
+```
+> Abre um painel web em `http://localhost:5555` onde pode visualizar, adicionar, editar e apagar registos de qualquer tabela — como um mini-Excel para a base de dados.
+
+### Criar ou Alterar Tabelas (`prisma:migrate`)
+```bash
+npm run prisma:migrate
+```
+> Sempre que alterar o ficheiro `schema.prisma` (por exemplo, criar a tabela `Reservas`), corra este comando. O Prisma compara as alterações com o estado actual do PostgreSQL e aplica-as automaticamente.
+
+### Re-atualizar o Cliente Prisma (`prisma:generate`)
+```bash
+npm run prisma:generate
+```
+> Atualiza o cliente interno de Node.js para que reconheça as tabelas novas ou alteradas, com autocompletar no VS Code.
 
 ---
-**Última Atualização**: 18 de Março de 2026  
-**Versão**: 1.0.0  
-**Licença**: Uso MIT e Código Aberto
+
+## Arquitetura Docker
+
+O `docker-compose.yml` define três serviços que comunicam entre si numa rede Docker interna (`lps-network`):
+
+```
+┌──────────────┐     ┌──────────────┐     ┌──────────────┐
+│ lps-frontend │────▶│ lps-backend  │────▶│ lps-database │
+│  React :3000 │     │ Express :5000│     │ Postgres:5432│
+└──────────────┘     └──────────────┘     └──────────────┘
+       ↑                    ↑                    ↑
+   porta 3000          porta 5001            porta 5432
+   (externo)           (externo)             (externo)
+```
+
+**Volumes**: O volume `pgdata` garante que os dados do PostgreSQL persistem entre restarts dos containers.
+
+**Hot-reload**: Em modo de desenvolvimento, as alterações ao código do backend e frontend são refletidas automaticamente nos containers sem necessidade de rebuild.
+
+---
+
+## Estratégia de Branching (Git)
+
+O projeto segue uma estratégia com três níveis de branches:
+
+**`main`** → Código estável / produção. Só recebe merges do `develop` no final de cada sprint.
+
+**`develop`** → Branch de integração. Todo o trabalho novo parte daqui e volta para aqui via Pull Request.
+
+**`feature/SCRUM-XX-descricao`** → Uma branch por User Story do Jira. Criada a partir de `develop`.
+
+### Fluxo de Trabalho
+
+```bash
+# 1. Atualizar develop
+git checkout develop
+git pull origin develop
+
+# 2. Criar feature branch
+git checkout -b feature/SCRUM-XX-descricao-curta
+
+# 3. Trabalhar e fazer commits (sempre com ID do Jira)
+git add .
+git commit -m "SCRUM-XX: descrição clara do que foi feito"
+
+# 4. Push e abrir Pull Request para develop
+git push origin feature/SCRUM-XX-descricao-curta
+```
+
+### Regras de Commits
+
+Todos os commits devem incluir o **ID do Jira** no início da mensagem para a integração automática GitHub ↔ Jira funcionar:
+
+```
+SCRUM-10: criar modelo Sequelize para Users
+SCRUM-15: implementar formulário de login com validação
+SCRUM-22: adicionar endpoints CRUD para Animals
+```
+
+> Para mais detalhes, consultar o **Guia de Branching** distribuído à equipa.
+
+---
+
+## Documentação da API
+
+Principais endpoints RESTful que a aplicação serve:
+
+| Recurso               | Caminho Base       |
+|-----------------------|--------------------|
+| Autenticação (Login)  | `/api/auth`        |
+| Utilizadores          | `/api/users`       |
+| Animais               | `/api/animals`     |
+| Reservas e Serviços   | `/api/bookings`    |
+
+---
+
+## Resolução de Problemas Comuns
+
+| Problema | Solução |
+|----------|---------|
+| `port 5000 already in use` (macOS) | AirPlay Receiver ocupa a porta 5000. O docker-compose já remapeia para 5001, ou desative o AirPlay nas Definições do Sistema. |
+| `port 5432 already in use` | PostgreSQL local a correr. Pare-o com `brew services stop postgresql` (macOS) ou `sudo systemctl stop postgresql` (Linux). |
+| `ECONNREFUSED` no backend | O container da BD pode não estar pronto. Verifique com `docker compose logs db` e aguarde o healthcheck. |
+| Alterações ao código não aparecem | Com Docker: os volumes de hot-reload devem estar ativos. Sem Docker: verifique que o `nodemon` e o React dev server estão a correr. |
+| `Module not found` após pull | Corra `npm install` nas pastas `backend/` e `frontend/`, ou `docker compose up --build`. |
+
+---
+
+**Última Atualização**: Março 2026
+**Versão**: 2.0.0
+**Licença**: MIT — Código Aberto
